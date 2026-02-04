@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capítulo Rondonópolis 67°</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#b00000}
+header{background:#b00000;color:#fff;padding:20px;text-align:center}
+nav{background:#8b0000;padding:10px;text-align:center}
+nav a{color:#fff;margin:0 10px;text-decoration:none;font-weight:bold}
+.container{max-width:1100px;margin:20px auto;padding:20px;background:#fff;border-radius:10px}
+h2{color:#8b0000;margin-bottom:10px}
+button{padding:10px 15px;border:none;border-radius:6px;background:#8b0000;color:#fff;cursor:pointer}
+button:hover{background:#600000}
+input{padding:10px;width:100%;margin:5px 0}
+.hidden{display:none}
+ul{list-style:none;padding:0}
+li{margin:8px 0}
+footer{background:#222;color:#fff;text-align:center;padding:15px;margin-top:30px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Capítulo Rondonópolis 67°</h1>
+<p>Plataforma institucional e administrativa</p>
+</header>
+
+<nav>
+<a href="#inicio">Quem somos</a>
+<a href="#loginAdmin">Admin</a>
+<a href="#loginUser">Usuário</a>
+<a href="#contato">Contato</a>
+</nav>
+
+<section class="container" id="inicio">
+<h2>Quem somos</h2>
+<p>Opa, tudo certo? 😄<br>
+Este é um site em desenvolvimento, criado como forma de aprendizado. Alguns erros podem existir.
+Se você tem alguma ideia ou sugestão, manda no meu PV. Valeu! 🚀</p>
+</section>
+
+<section class="container" id="loginAdmin">
+<h2>🔐 Login Administrativo</h2>
+<input id="adminUser" placeholder="Usuário administrador">
+<input id="adminPass" type="password" placeholder="Senha">
+<button onclick="loginAdmin()">Entrar</button>
+</section>
+
+<section class="container hidden" id="painelAdmin">
+<h2>🛠️ Painel Administrativo</h2>
+<p id="bemVindoAdmin"></p>
+
+<h3>➕ Criar administrador</h3>
+<input id="novoAdminUser" placeholder="Usuário">
+<input id="novoAdminPass" type="password" placeholder="Senha">
+<button onclick="criarAdmin()">Criar Admin</button>
+
+<h3>➕ Criar usuário comum</h3>
+<input id="novoUser" placeholder="Usuário">
+<input id="novoUserPass" type="password" placeholder="Senha">
+<button onclick="criarUsuario()">Criar Usuário</button>
+
+<h3>📁 Gerenciar Arquivos</h3>
+<input type="file" id="arquivoInput">
+<button onclick="enviarArquivo()">Enviar Arquivo</button>
+<ul id="listaArquivosAdmin"></ul>
+
+<br>
+<button onclick="logoutAdmin()">Sair</button>
+</section>
+
+<section class="container" id="loginUser">
+<h2>👤 Login Usuário</h2>
+<input id="userLogin" placeholder="Usuário">
+<input id="userPass" type="password" placeholder="Senha">
+<button onclick="loginUsuario()">Entrar</button>
+</section>
+
+<section class="container hidden" id="areaArquivos">
+<h2>📂 Arquivos Disponíveis</h2>
+<ul id="listaArquivosUser"></ul>
+<button onclick="logoutUsuario()">Sair</button>
+</section>
+
+<section class="container" id="contato">
+<h2>📞 Contato</h2>
+<p><strong>WhatsApp:</strong> +55 (66) 99249-3547</p>
+<p><strong>Email:</strong> felipelramosdasilva@gmail.com</p>
+</section>
+
+<footer>
+<p>© 2025 - Capítulo Rondonópolis 67°</p>
+</footer>
+
+<script>
+// ===== DADOS =====
+let admins = JSON.parse(localStorage.getItem('admins')) || [];
+let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+let arquivos = JSON.parse(localStorage.getItem('arquivos')) || [];
+
+if(admins.length === 0){
+  admins.push({user:'admin', pass:btoa('admin123')});
+  admins.push({user:'lucose', pass:btoa('12345678')});
+  localStorage.setItem('admins', JSON.stringify(admins));
+}
+
+let adminLogado = false;
+let userLogado = false;
+
+// ===== ADMIN =====
+function loginAdmin(){
+  const u = adminUser.value;
+  const p = btoa(adminPass.value);
+  if(admins.find(a=>a.user===u && a.pass===p)){
+    adminLogado = true;
+    document.getElementById('loginAdmin').classList.add('hidden');
+    document.getElementById('painelAdmin').classList.remove('hidden');
+    bemVindoAdmin.innerText = 'Bem-vindo, administrador ' + u;
+    atualizarArquivos();
+  } else alert('Credenciais inválidas');
+}
+
+function logoutAdmin(){
+  adminLogado=false;
+  location.reload();
+}
+
+function criarAdmin(){
+  if(!adminLogado) return;
+  admins.push({user:novoAdminUser.value, pass:btoa(novoAdminPass.value)});
+  localStorage.setItem('admins', JSON.stringify(admins));
+  alert('Administrador criado');
+}
+
+function criarUsuario(){
+  if(!adminLogado) return;
+  usuarios.push({user:novoUser.value, pass:btoa(novoUserPass.value)});
+  localStorage.setItem('usuarios', JSON.stringify(usuarios));
+  alert('Usuário criado');
+}
+
+// ===== USUÁRIO =====
+function loginUsuario(){
+  const u = userLogin.value;
+  const p = btoa(userPass.value);
+  if(usuarios.find(x=>x.user===u && x.pass===p)){
+    userLogado = true;
+    document.getElementById('loginUser').classList.add('hidden');
+    document.getElementById('areaArquivos').classList.remove('hidden');
+    atualizarArquivos();
+  } else alert('Login inválido');
+}
+
+function logoutUsuario(){ location.reload(); }
+
+// ===== ARQUIVOS =====
+function enviarArquivo(){
+  if(!adminLogado) return;
+  const file = arquivoInput.files[0];
+  if(!file) return alert('Selecione um arquivo');
+  arquivos.push(file.name);
+  localStorage.setItem('arquivos', JSON.stringify(arquivos));
+  atualizarArquivos();
+}
+
+function excluirArquivo(nome){
+  arquivos = arquivos.filter(a=>a!==nome);
+  localStorage.setItem('arquivos', JSON.stringify(arquivos));
+  atualizarArquivos();
+}
+
+function atualizarArquivos(){
+  listaArquivosAdmin.innerHTML='';
+  listaArquivosUser.innerHTML='';
+  arquivos.forEach(a=>{
+    if(adminLogado){
+      listaArquivosAdmin.innerHTML += `<li>${a} <button onclick="excluirArquivo('${a}')">Excluir</button></li>`;
+    }
+    listaArquivosUser.innerHTML += `<li>${a} <button onclick="alert('Download simulado')">Baixar</button></li>`;
+  });
+}
+</script>
+
+</body>
+</html>
